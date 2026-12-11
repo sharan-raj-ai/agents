@@ -46,6 +46,7 @@ def _make_stream_under_test(
     instance._release_at_end_speech = False  # type: ignore[attr-defined]
     instance._connection_offset = None  # type: ignore[attr-defined]
     instance._recent_audio = bytearray()  # type: ignore[attr-defined]
+    instance._utterance_open = asyncio.Event()  # type: ignore[attr-defined]
     return instance, captured
 
 

@@ -8,6 +8,8 @@ an unexpected type.
 
 from __future__ import annotations
 
+import asyncio
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -39,6 +41,25 @@ def _make_stream_under_test() -> tuple[SpeechStream, list[Any]]:
     instance._build_log_context = lambda: {}  # type: ignore[attr-defined]
     instance._server_request_id = None  # type: ignore[attr-defined]
     instance._opts = MagicMock(language="en-IN")  # type: ignore[attr-defined]
+    # per-utterance and per-connection state that __init__ would set
+    instance._input_ch = SimpleNamespace(start_time_offset=0.0)  # type: ignore[attr-defined]
+    instance._speaking = False  # type: ignore[attr-defined]
+    instance._utterance_speech_start_wall = None  # type: ignore[attr-defined]
+    instance._pending_final_data = None  # type: ignore[attr-defined]
+    instance._pending_eos = False  # type: ignore[attr-defined]
+    instance._eos_fallback_task = None  # type: ignore[attr-defined]
+    instance._final_received_for_utterance = False  # type: ignore[attr-defined]
+    instance._eos_emitted_for_utterance = False  # type: ignore[attr-defined]
+    instance._utterance_settled = asyncio.Event()  # type: ignore[attr-defined]
+    instance._utterance_settled.set()
+    instance._utterance_resolved = asyncio.Event()  # type: ignore[attr-defined]
+    instance._utterance_open = asyncio.Event()  # type: ignore[attr-defined]
+    instance._settling_for_reconnect = False  # type: ignore[attr-defined]
+    instance._sent_samples = 0  # type: ignore[attr-defined]
+    instance._end_speech_sample = None  # type: ignore[attr-defined]
+    instance._release_at_end_speech = False  # type: ignore[attr-defined]
+    instance._connection_offset = None  # type: ignore[attr-defined]
+    instance._recent_audio = bytearray()  # type: ignore[attr-defined]
     return instance, captured
 
 
